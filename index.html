@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Messages in Action</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* * COLOR PALETTE & VARIABLES
+         * Primary: #042157 (Corporate Dark Blue)
+         * Accent/Interactive: #00a2a7 (Corporate Teal)
+         */
+        :root {
+            --bg-main: #042157;
+            --accent: #00a2a7;
+            --accent-glow: rgba(0, 162, 167, 0.6);
+            --key-white: #ffffff;
+            --key-black: #111111;
+            --screen-bg: #01112b;
+            --screen-text: #00ffcc;
+            --text-light: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Prevents text selection during interaction */
+        }
+
+        body {
+            margin: 0;
+            padding: 2rem;
+            background-color: #02102a;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-light);
+        }
+
+        /* MAIN CONTAINER */
+        .synth-container {
+            background-color: var(--bg-main);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.1);
+            position: relative;
+        }
+
+        /* TOOLTIP / HELP ICON */
+        .help-trigger {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            color: var(--accent);
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+        
+        .help-trigger:hover {
+            transform: scale(1.1);
+            color: #ffffff;
+        }
+
+        .tooltip {
+            position: absolute;
+            top: 4rem;
+            right: 1.5rem;
+            background: rgba(0, 0, 0, 0.85);
+            border-left: 4px solid var(--accent);
+            padding: 1rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+            z-index: 100;
+            max-width: 250px;
+        }
+
+        .help-trigger:hover + .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* DIGITAL SCREEN */
+        .screen-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        .digital-screen {
+            background-color: var(--screen-bg);
+            border: 2px solid #000;
+            border-radius: 6px;
+            padding: 1rem 2rem;
+            width: 80%;
+            text-align: center;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--screen-text);
+            text-shadow: 0 0 5px var(--screen-text);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+            letter-spacing: 1px;
+            transition: all 0.1s ease;
+        }
+
+        .screen-highlight {
+            background-color: var(--accent);
+            color: #000;
+            text-shadow: none;
+        }
+
+        /* TOP PANEL: PRESET BUTTON */
+        .top-panel {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 1.5rem;
+            padding-right: 20px;
+        }
+
+        .btn-preset {
+            background: linear-gradient(145deg, #1a3a75, #042157);
+            border: 2px solid var(--accent);
+            color: var(--text-light);
+            padding: 0.5rem 1.5rem;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: all 0.1s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-preset:active {
+            transform: translateY(2px);
+            background: var(--accent);
+            color: #000;
+            box-shadow: 0 0 15px var(--accent-glow);
+        }
+
+        /* LOWER PANEL: WHEELS + KEYBOARD */
+        .lower-panel {
+            display: flex;
+            gap: 2rem;
+            height: 250px;
+        }
+
+        /* WHEELS */
+        .wheels-container {
+            display: flex;
+            gap: 1rem;
+            background-color: #021230;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #1a3a75;
+        }
+
+        .wheel-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .wheel-label {
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            color: #88aadd;
+        }
+
+        input[type=range][orient=vertical] {
+            appearance: slider-vertical;
+            width: 30px;
+            height: 180px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        /* Customizing the track and thumb for Webkit browsers for better UI */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: #000;
+            border-radius: 15px;
+            outline: none;
+            border: 2px solid #1a3a75;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 40px;
+            height: 20px;
+            background: var(--accent);
+            cursor: pointer;
+            border-radius: 4px;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        /* KEYBOARD */
+        .keyboard {
+            position: relative;
+            display: flex;
+            flex-grow: 1;
+            background: #000;
+            border-radius: 4px;
+            border: 4px solid #021230;
+            overflow: hidden;
+        }
+
+        .key {
+            cursor: pointer;
+            transition: background 0.1s ease, transform 0.1s ease;
+            border: 1px solid #ccc;
+        }
+
+        .key.white {
+            flex: 1;
+            background: var(--key-white);
+            height: 100%;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+            box-shadow: inset 0 -5px 5px rgba(0,0,0,0.2);
+        }
+
+        .key.black {
+            position: absolute;
+            background: var(--key-black);
+            height: 60%;
+            width: calc(100% / 7 * 0.6); /* Relative to white key width */
+            z-index: 2;
+            border-bottom-left-radius: 4px;
+            border-bottom-right-radius: 4px;
+            box-shadow: inset 0 -5px 5px rgba(255,255,255,0.1), 2px 2px 5px rgba(0,0,0,0.5);
+            transform-origin: top;
+        }
+
+        /* Key Active States */
+        .key.white.active {
+            background: var(--accent);
+            transform: rotateX(2deg);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.3);
+        }
+
+        .key.black.active {
+            background: #005a5d; /* Darker teal for black keys */
+            transform: rotateX(2deg);
+            box-shadow: inset 0 -2px 5px rgba(0,0,0,0.5);
+        }
+        
+        .key.aftertouch-active {
+            filter: brightness(1.5);
+            box-shadow: 0 0 20px var(--accent-glow) inset;
+        }
+
+        /* Black key positions for 1 octave */
+        .key.black:nth-child(2) { left: calc((100% / 7) * 1 - (100% / 7 * 0.3)); } /* C# */
+        .key.black:nth-child(4) { left: calc((100% / 7) * 2 - (100% / 7 * 0.3)); } /* D# */
+        .key.black:nth-child(7) { left: calc((100% / 7) * 4 - (100% / 7 * 0.3)); } /* F# */
+        .key.black:nth-child(9) { left: calc((100% / 7) * 5 - (100% / 7 * 0.3)); } /* G# */
+        .key.black:nth-child(11) { left: calc((100% / 7) * 6 - (100% / 7 * 0.3)); } /* A# */
+
+    </style>
+</head>
+<body>
+
+    <div class="synth-container">
+        
+        <i class="fa-solid fa-circle-question help-trigger"></i>
+        <div class="tooltip">
+            <strong>INTERACTIONS:</strong>
+            <ul style="padding-left: 15px; margin-bottom:0;">
+                <li><strong>Hold key:</strong> Note On</li>
+                <li><strong>Release key:</strong> Note Off</li>
+                <li><strong>Dbl-Click key:</strong> Poly Aftertouch</li>
+                <li><strong>Preset Btn:</strong> Prog Change</li>
+                <li><strong>Pitch Wheel:</strong> Pitch Bend Up</li>
+                <li><strong>Mod Wheel:</strong> Control Change (Vibrato)</li>
+            </ul>
+        </div>
+
+        <div class="screen-container">
+            <div id="lcd-screen" class="digital-screen">WAITING FOR MIDI...</div>
+        </div>
+
+        <div class="top-panel">
+            <button id="btn-preset" class="btn-preset"><i class="fa-solid fa-list-ul"></i> Preset</button>
+        </div>
+
+        <div class="lower-panel">
+            
+            <div class="wheels-container">
+                <div class="wheel-wrapper">
+                    <span class="wheel-label">Pitch</span>
+                    <input type="range" id="wheel-pitch" min="0" max="1" step="0.01" value="0" style="writing-mode: bt-lr; -webkit-appearance: slider-vertical;">
+                </div>
+                <div class="wheel-wrapper">
+                    <span class="wheel-label">Mod</span>
+                    <input type="range" id="wheel-mod" min="0" max="1" step="0.01" value="0" style="writing-mode: bt-lr; -webkit-appearance: slider-vertical;">
+                </div>
+            </div>
+
+            <div class="keyboard" id="keyboard">
+                <div class="key white" data-note="C"></div>
+                <div class="key black" data-note="C#"></div>
+                <div class="key white" data-note="D"></div>
+                <div class="key black" data-note="D#"></div>
+                <div class="key white" data-note="E"></div>
+                <div class="key white" data-note="F"></div>
+                <div class="key black" data-note="F#"></div>
+                <div class="key white" data-note="G"></div>
+                <div class="key black" data-note="G#"></div>
+                <div class="key white" data-note="A"></div>
+                <div class="key black" data-note="A#"></div>
+                <div class="key white" data-note="B"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        /**
+         * MIDIController Class
+         * Handles state, UI updates, and Web Audio API synthesis.
+         */
+        class MIDIController {
+            constructor() {
+                this.audioCtx = null;
+                this.activeOscillators = []; 
+                this.masterGain = null;
+                this.filter = null;
+                this.isNotePlaying = false;
+
+                // DOM Elements
+                this.screen = document.getElementById('lcd-screen');
+                this.keys = document.querySelectorAll('.key');
+                this.btnPreset = document.getElementById('btn-preset');
+                this.wheelPitch = document.getElementById('wheel-pitch');
+                this.wheelMod = document.getElementById('wheel-mod');
+
+                this.initEvents();
+            }
+
+            initAudio() {
+                if (!this.audioCtx) {
+                    this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                    this.masterGain = this.audioCtx.createGain();
+                    this.masterGain.gain.value = 0.5;
+                    
+                    this.filter = this.audioCtx.createBiquadFilter();
+                    this.filter.type = 'lowpass';
+                    this.filter.frequency.value = 1200; 
+
+                    this.filter.connect(this.masterGain);
+                    this.masterGain.connect(this.audioCtx.destination);
+                }
+                if (this.audioCtx.state === 'suspended') {
+                    this.audioCtx.resume();
+                }
+            }
+
+            updateScreen(msg, isHighlight = false) {
+                this.screen.textContent = msg;
+                if (isHighlight) {
+                    this.screen.classList.add('screen-highlight');
+                    setTimeout(() => this.screen.classList.remove('screen-highlight'), 150);
+                }
+            }
+
+            // --- AUDIO GENERATION METHODS ---
+
+            playChord() {
+                this.initAudio();
+                this.stopChord(); // Ensure reset
+
+                this.isNotePlaying = true;
+                
+                // Reset filter for standard note
+                this.filter.frequency.cancelScheduledValues(this.audioCtx.currentTime);
+                this.filter.frequency.setValueAtTime(1200, this.audioCtx.currentTime);
+
+                // C Major Chord frequencies: C4, E4, G4
+                const freqs = [261.63, 329.63, 392.00];
+                
+                freqs.forEach(f => {
+                    let osc = this.audioCtx.createOscillator();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(f, this.audioCtx.currentTime);
+                    osc.connect(this.filter);
+                    osc.start();
+                    this.activeOscillators.push(osc);
+                });
+            }
+
+            stopChord() {
+                if (!this.activeOscillators.length) return;
+                
+                this.activeOscillators.forEach(osc => {
+                    try { osc.stop(); osc.disconnect(); } catch(e) {}
+                });
+                this.activeOscillators = [];
+                this.isNotePlaying = false;
+            }
+
+            playPresetChime() {
+                this.initAudio();
+                let osc = this.audioCtx.createOscillator();
+                let gain = this.audioCtx.createGain();
+                
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, this.audioCtx.currentTime); // A5
+                osc.frequency.exponentialRampToValueAtTime(1760, this.audioCtx.currentTime + 0.05); // Glide up fast (Click/Chime)
+                
+                gain.gain.setValueAtTime(0.8, this.audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, this.audioCtx.currentTime + 0.15);
+                
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                
+                osc.start();
+                osc.stop(this.audioCtx.currentTime + 0.2);
+            }
+
+            playPitchBend(value) {
+                this.initAudio();
+                if(value == 0) return;
+
+                let osc = this.audioCtx.createOscillator();
+                let gain = this.audioCtx.createGain();
+                
+                osc.type = 'square';
+                let startFreq = 220;
+                let endFreq = startFreq + (startFreq * value); // Glide up based on wheel
+                
+                osc.frequency.setValueAtTime(startFreq, this.audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(endFreq, this.audioCtx.currentTime + 0.3);
+                
+                gain.gain.setValueAtTime(0.3, this.audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, this.audioCtx.currentTime + 0.3);
+                
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                
+                osc.start();
+                osc.stop(this.audioCtx.currentTime + 0.35);
+            }
+
+            playVibrato() {
+                this.initAudio();
+                let osc = this.audioCtx.createOscillator();
+                let gain = this.audioCtx.createGain();
+                
+                // LFO for Vibrato
+                let lfo = this.audioCtx.createOscillator();
+                let lfoGain = this.audioCtx.createGain();
+                
+                osc.type = 'triangle';
+                osc.frequency.value = 440;
+                
+                lfo.type = 'sine';
+                lfo.frequency.value = 6; // Vibrato speed
+                lfoGain.gain.value = 20; // Vibrato depth
+                
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc.frequency);
+                
+                gain.gain.setValueAtTime(0.4, this.audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0, this.audioCtx.currentTime + 0.5);
+                
+                osc.connect(gain);
+                gain.connect(this.masterGain);
+                
+                lfo.start();
+                osc.start();
+                lfo.stop(this.audioCtx.currentTime + 0.5);
+                osc.stop(this.audioCtx.currentTime + 0.5);
+            }
+
+            triggerAftertouch() {
+                if(!this.isNotePlaying) return;
+                // Open the filter to make it brighter
+                this.filter.frequency.cancelScheduledValues(this.audioCtx.currentTime);
+                this.filter.frequency.linearRampToValueAtTime(4000, this.audioCtx.currentTime + 0.1);
+            }
+
+            // --- EVENT LISTENERS ---
+
+            initEvents() {
+                // Preset Button -> PROGRAM CHANGE
+                this.btnPreset.addEventListener('mousedown', () => {
+                    this.updateScreen("PROGRAM CHANGE", true);
+                    this.playPresetChime();
+                });
+
+                // Pitch Wheel -> PITCH BEND
+                this.wheelPitch.addEventListener('input', (e) => {
+                    this.updateScreen("PITCH BEND");
+                });
+                this.wheelPitch.addEventListener('change', (e) => {
+                    this.playPitchBend(parseFloat(e.target.value));
+                    // Spring back to center
+                    setTimeout(() => { e.target.value = 0; }, 200);
+                });
+
+                // Mod Wheel -> CONTROL CHANGE (CC)
+                this.wheelMod.addEventListener('input', (e) => {
+                    this.updateScreen("CONTROL CHANGE (CC)");
+                });
+                this.wheelMod.addEventListener('change', (e) => {
+                    if(e.target.value > 0) this.playVibrato();
+                });
+
+                // Keyboard Logic
+                this.keys.forEach(key => {
+                    // NOTE ON
+                    const handleNoteOn = (e) => {
+                        e.preventDefault();
+                        if (key.classList.contains('active')) return; 
+                        
+                        this.keys.forEach(k => k.classList.remove('active'));
+                        key.classList.add('active');
+                        key.classList.remove('aftertouch-active');
+                        
+                        this.updateScreen("NOTE ON (Velocity: 90)");
+                        this.playChord();
+                    };
+
+                    // NOTE OFF
+                    const handleNoteOff = (e) => {
+                        e.preventDefault();
+                        key.classList.remove('active');
+                        key.classList.remove('aftertouch-active');
+                        
+                        this.updateScreen("NOTE OFF");
+                        this.stopChord();
+                    };
+
+                    // POLYPHONIC AFTERTOUCH (Simulated via Dbl Click)
+                    const handleAftertouch = (e) => {
+                        e.preventDefault();
+                        key.classList.add('aftertouch-active');
+                        this.updateScreen("POLYPHONIC AFTERTOUCH", true);
+                        this.triggerAftertouch();
+                    };
+
+                    // Mouse & Touch bindings
+                    key.addEventListener('mousedown', handleNoteOn);
+                    key.addEventListener('mouseup', handleNoteOff);
+                    key.addEventListener('mouseleave', (e) => {
+                        if(key.classList.contains('active')) handleNoteOff(e);
+                    });
+                    
+                    key.addEventListener('touchstart', handleNoteOn);
+                    key.addEventListener('touchend', handleNoteOff);
+
+                    key.addEventListener('dblclick', handleAftertouch);
+                });
+            }
+        }
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            const synth = new MIDIController();
+        });
+    </script>
+</body>
+</html>

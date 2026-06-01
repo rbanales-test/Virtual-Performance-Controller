@@ -90,7 +90,7 @@
             width: 80%;
             text-align: center;
             font-family: 'Courier New', monospace;
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             font-weight: bold;
             color: var(--screen-text);
             text-shadow: 0 0 8px var(--screen-text);
@@ -198,7 +198,7 @@
             border: 1px solid #fff;
         }
 
-        /* KEYBOARD (ENHANCED 3D AESTHETICS) */
+        /* KEYBOARD */
         .keyboard {
             position: relative;
             display: flex;
@@ -253,14 +253,15 @@
             box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
         }
         
-        /* Aftertouch / Hard Press State */
+        /* Aftertouch Locked State */
         .key.aftertouch-active {
             background: linear-gradient(to bottom, #00e5ff 0%, var(--accent) 100%) !important;
             box-shadow: 0 0 25px var(--accent-glow), inset 0 5px 15px rgba(255,255,255,0.4) !important;
             border-bottom: 1px solid var(--accent) !important;
+            transform: translateY(4px);
         }
 
-        /* Black Key Positions (1 Octave) */
+        /* Black Key Positions */
         .key.black:nth-child(2) { left: calc((100% / 7) * 1 - (100% / 7 * 0.3)); } 
         .key.black:nth-child(4) { left: calc((100% / 7) * 2 - (100% / 7 * 0.3)); } 
         .key.black:nth-child(7) { left: calc((100% / 7) * 4 - (100% / 7 * 0.3)); } 
@@ -279,7 +280,8 @@
             <ul style="padding-left: 15px; margin-bottom:0;">
                 <li><strong>Hold key:</strong> Note On</li>
                 <li><strong>Release key:</strong> Note Off</li>
-                <li><strong>Dbl-Click key:</strong> Poly Aftertouch (Hard press)</li>
+                <li><strong>Dbl-Click key:</strong> Poly Aftertouch (Locks Loud/Bright note)</li>
+                <li><strong>Click outside:</strong> Release Aftertouch</li>
                 <li><strong>Preset Btn:</strong> Prog Change (Reset)</li>
                 <li><strong>Pitch Wheel:</strong> Pitch Bend Up/Down</li>
                 <li><strong>Mod Wheel:</strong> Control Change (Vibrato)</li>
@@ -334,15 +336,20 @@
                 this.lfo = null;
                 this.lfoGain = null;
 
-                // DOM
+                // Aftertouch State
+                this.isAftertouchLocked = false;
+                this.activeKeyElement = null;
+
                 this.screen = document.getElementById('lcd-screen');
                 this.keys = document.querySelectorAll('.key');
                 this.btnPreset = document.getElementById('btn-preset');
                 this.wheelPitch = document.getElementById('wheel-pitch');
                 this.wheelMod = document.getElementById('wheel-mod');
 
-                this.baseGainLevel = 0.3; // Lower base volume to leave room for Aftertouch punch
-                this.baseFilterFreq = 800; // Darker initial sound
+                this.baseGainLevel = 0.2; 
+                this.baseFilterFreq = 800; 
+                this.aftertouchGainLevel = 0.8; 
+                this.aftertouchFilterFreq = 6000;
 
                 this.initEvents();
             }
@@ -383,24 +390,25 @@
                 }
             }
 
-            playNote(freq) {
+            playNote(freq, isAftertouch = false) {
                 this.initAudio();
                 this.stopNote(); 
 
-                // Reset Filter and Gain for standard key press
+                // Set Audio Parameters based on Aftertouch status
+                const currentGain = isAftertouch ? this.aftertouchGainLevel : this.baseGainLevel;
+                const currentFilter = isAftertouch ? this.aftertouchFilterFreq : this.baseFilterFreq;
+
                 this.filter.frequency.cancelScheduledValues(this.audioCtx.currentTime);
-                this.filter.frequency.setValueAtTime(this.baseFilterFreq, this.audioCtx.currentTime);
+                this.filter.frequency.setValueAtTime(currentFilter, this.audioCtx.currentTime);
                 
                 this.masterGain.gain.cancelScheduledValues(this.audioCtx.currentTime);
-                this.masterGain.gain.setValueAtTime(this.baseGainLevel, this.audioCtx.currentTime);
+                this.masterGain.gain.setValueAtTime(currentGain, this.audioCtx.currentTime);
 
                 this.activeOsc = this.audioCtx.createOscillator();
                 this.activeOsc.type = 'sawtooth';
                 this.activeOsc.frequency.value = freq;
                 
                 this.lfoGain.connect(this.activeOsc.frequency);
-                
-                // Set initial pitch bend state
                 this.updatePitchBend(this.wheelPitch.value);
 
                 this.activeOsc.connect(this.filter);
@@ -417,9 +425,19 @@
                 }
             }
 
+            releaseAftertouchLock() {
+                if(this.isAftertouchLocked) {
+                    this.isAftertouchLocked = false;
+                    this.stopNote();
+                    if(this.activeKeyElement) {
+                        this.activeKeyElement.classList.remove('aftertouch-active');
+                    }
+                    this.updateScreen("NOTE OFF (AFTERTOUCH RELEASED)");
+                }
+            }
+
             updatePitchBend(val) {
                 if(this.activeOsc) {
-                    // Detune in cents. 1200 cents = 1 full octave up or down.
                     const cents = parseFloat(val) * 1200;
                     this.activeOsc.detune.setTargetAtTime(cents, this.audioCtx.currentTime, 0.01);
                 }
@@ -431,20 +449,9 @@
                 }
             }
 
-            applyAftertouch() {
-                if(!this.activeOsc) return;
-                
-                // Brighter sound (open filter)
-                this.filter.frequency.cancelScheduledValues(this.audioCtx.currentTime);
-                this.filter.frequency.linearRampToValueAtTime(6000, this.audioCtx.currentTime + 0.05);
-                
-                // Louder sound (increase gain)
-                this.masterGain.gain.cancelScheduledValues(this.audioCtx.currentTime);
-                this.masterGain.gain.linearRampToValueAtTime(0.7, this.audioCtx.currentTime + 0.05);
-            }
-
             resetPreset() {
                 this.initAudio();
+                this.releaseAftertouchLock();
                 
                 this.wheelPitch.value = 0;
                 this.wheelMod.value = 0;
@@ -456,33 +463,20 @@
                 if(this.masterGain) this.masterGain.gain.value = this.baseGainLevel;
 
                 this.stopNote();
-                this.keys.forEach(k => {
-                    k.classList.remove('active');
-                    k.classList.remove('aftertouch-active');
-                });
+                this.keys.forEach(k => k.classList.remove('active'));
             }
 
             initEvents() {
-                // Preset
+                // Preset Reset
                 this.btnPreset.addEventListener('click', () => {
                     this.updateScreen("PROGRAM CHANGE: RESET", true);
                     this.resetPreset();
                 });
 
-                // Pitch Wheel
+                // Pitch Wheel (No snap-back logic anymore)
                 this.wheelPitch.addEventListener('input', (e) => {
                     this.updateScreen(`PITCH BEND: ${e.target.value}`);
                     this.updatePitchBend(e.target.value);
-                });
-                
-                ['mouseup', 'touchend', 'mouseleave'].forEach(evt => {
-                    this.wheelPitch.addEventListener(evt, (e) => {
-                        // Only snap back if the mouse is actually leaving/releasing
-                        if(e.type === 'mouseleave' && e.buttons !== 1) return; 
-                        this.wheelPitch.value = 0;
-                        this.updatePitchBend(0);
-                        this.updateScreen("PITCH BEND: 0");
-                    });
                 });
 
                 // Mod Wheel
@@ -491,41 +485,54 @@
                     this.updateModWheel(e.target.value);
                 });
 
-                // Keyboard
+                // Global click to release Aftertouch Lock if clicking outside the keyboard
+                document.addEventListener('mousedown', (e) => {
+                    if (this.isAftertouchLocked && !e.target.classList.contains('key')) {
+                        this.releaseAftertouchLock();
+                    }
+                });
+
+                // Keyboard Logic
                 this.keys.forEach(key => {
                     const freq = parseFloat(key.getAttribute('data-freq'));
                     const noteName = key.getAttribute('data-note');
 
                     const handleNoteOn = (e) => {
-                        if(e.type === 'mousedown' && e.detail > 1) return; // Ignore native double clicks for Note On
-                        e.preventDefault();
+                        // Prevent native actions that might interfere with double-click
+                        if(e.detail > 1) { e.preventDefault(); return; }
                         
-                        this.keys.forEach(k => {
-                            k.classList.remove('active');
-                            k.classList.remove('aftertouch-active');
-                        });
+                        // If locked, clicking ANY key clears the lock to start fresh
+                        if (this.isAftertouchLocked) {
+                            this.releaseAftertouchLock();
+                        }
                         
+                        this.keys.forEach(k => k.classList.remove('active'));
                         key.classList.add('active');
                         this.updateScreen(`NOTE ON: ${noteName} (Vel: 90)`);
-                        this.playNote(freq);
+                        this.playNote(freq, false);
                     };
 
                     const handleNoteOff = (e) => {
+                        if (this.isAftertouchLocked) return; // Ignore if we are in locked mode
                         e.preventDefault();
                         key.classList.remove('active');
-                        key.classList.remove('aftertouch-active');
                         this.updateScreen("NOTE OFF");
                         this.stopNote();
                     };
 
-                    const handleAftertouch = (e) => {
+                    const handleDblClick = (e) => {
                         e.preventDefault();
+                        this.releaseAftertouchLock(); // Clear previous if any
+                        
+                        this.isAftertouchLocked = true;
+                        this.activeKeyElement = key;
+                        key.classList.remove('active');
                         key.classList.add('aftertouch-active');
-                        this.updateScreen("POLYPHONIC AFTERTOUCH", true);
-                        this.applyAftertouch();
+                        
+                        this.updateScreen("POLYPHONIC AFTERTOUCH (LOCKED)", true);
+                        this.playNote(freq, true); // Play with high volume and bright filter
                     };
 
-                    // Bindings
                     key.addEventListener('mousedown', handleNoteOn);
                     key.addEventListener('mouseup', handleNoteOff);
                     key.addEventListener('mouseleave', (e) => {
@@ -535,7 +542,8 @@
                     key.addEventListener('touchstart', handleNoteOn, {passive: false});
                     key.addEventListener('touchend', handleNoteOff, {passive: false});
 
-                    key.addEventListener('dblclick', handleAftertouch);
+                    // Trigger Aftertouch
+                    key.addEventListener('dblclick', handleDblClick);
                 });
             }
         }

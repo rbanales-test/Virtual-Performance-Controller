@@ -10,9 +10,7 @@
         :root {
             --bg-main: #042157;
             --accent: #00a2a7;
-            --accent-glow: rgba(0, 162, 167, 0.6);
-            --key-white: #ffffff;
-            --key-black: #111111;
+            --accent-glow: rgba(0, 162, 167, 0.8);
             --screen-bg: #01112b;
             --screen-text: #00ffcc;
             --text-light: #e0e0e0;
@@ -42,7 +40,7 @@
             padding: 2rem;
             width: 100%;
             max-width: 900px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5), inset 0 2px 4px rgba(255,255,255,0.1);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.6), inset 0 2px 10px rgba(255,255,255,0.15);
             position: relative;
         }
 
@@ -54,7 +52,7 @@
             color: var(--accent);
             font-size: 1.5rem;
             cursor: pointer;
-            transition: transform 0.2s ease;
+            transition: transform 0.2s ease, color 0.2s ease;
         }
         
         .help-trigger:hover { transform: scale(1.1); color: #ffffff; }
@@ -63,7 +61,7 @@
             position: absolute;
             top: 4rem;
             right: 1.5rem;
-            background: rgba(0, 0, 0, 0.9);
+            background: rgba(0, 0, 0, 0.95);
             border-left: 4px solid var(--accent);
             padding: 1rem;
             border-radius: 4px;
@@ -72,6 +70,7 @@
             visibility: hidden;
             transition: opacity 0.3s;
             z-index: 100;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
         }
 
         .help-trigger:hover + .tooltip { opacity: 1; visibility: visible; }
@@ -85,28 +84,30 @@
 
         .digital-screen {
             background-color: var(--screen-bg);
-            border: 2px solid #000;
-            border-radius: 6px;
+            border: 3px solid #000;
+            border-radius: 8px;
             padding: 1rem;
             width: 80%;
             text-align: center;
             font-family: 'Courier New', monospace;
-            font-size: 1.2rem;
+            font-size: 1.3rem;
             font-weight: bold;
             color: var(--screen-text);
-            text-shadow: 0 0 5px var(--screen-text);
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
+            text-shadow: 0 0 8px var(--screen-text);
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.9), 0 5px 10px rgba(0,0,0,0.3);
             transition: all 0.1s ease;
-            height: 50px;
+            height: 55px;
             display: flex;
             align-items: center;
             justify-content: center;
+            letter-spacing: 1px;
         }
 
         .screen-highlight {
             background-color: var(--accent);
             color: #000;
             text-shadow: none;
+            box-shadow: 0 0 20px var(--accent-glow);
         }
 
         /* PRESET BUTTON */
@@ -128,28 +129,31 @@
             cursor: pointer;
             transition: all 0.1s;
             text-transform: uppercase;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
         }
 
         .btn-preset:active {
             background: var(--accent);
             color: #000;
             box-shadow: 0 0 15px var(--accent-glow);
+            transform: translateY(2px);
         }
 
         /* WHEELS & KEYBOARD */
         .lower-panel {
             display: flex;
             gap: 2rem;
-            height: 250px;
+            height: 260px;
         }
 
         .wheels-container {
             display: flex;
             gap: 1.5rem;
-            background-color: #021230;
+            background: linear-gradient(to bottom, #021230, #010a1c);
             padding: 1.5rem;
             border-radius: 8px;
-            border: 1px solid #1a3a75;
+            border: 2px solid #1a3a75;
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.5);
         }
 
         .wheel-wrapper {
@@ -160,87 +164,100 @@
         }
 
         .wheel-label {
-            font-size: 0.75rem;
+            font-size: 0.8rem;
             font-weight: bold;
             color: #88aadd;
             text-transform: uppercase;
+            letter-spacing: 1px;
         }
 
-        /* Custom Vertical Sliders */
+        /* Vertical Sliders for Wheels */
         input[type=range] {
             appearance: none;
             -webkit-appearance: none;
             background: #000;
-            border-radius: 10px;
+            border-radius: 12px;
             outline: none;
             border: 2px solid #1a3a75;
-            width: 24px;
-            height: 150px;
+            width: 26px;
+            height: 160px;
             writing-mode: vertical-lr;
             direction: rtl;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8);
         }
 
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 34px;
-            height: 24px;
-            background: var(--accent);
+            width: 40px;
+            height: 28px;
+            background: linear-gradient(to bottom, var(--accent), #007a7d);
             cursor: pointer;
-            border-radius: 4px;
-            box-shadow: 0 0 10px var(--accent-glow);
-            transform: translateX(-5px); /* Center thumb */
+            border-radius: 6px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.6), 0 0 10px var(--accent-glow);
+            transform: translateX(-7px);
+            border: 1px solid #fff;
         }
 
-        /* KEYBOARD */
+        /* KEYBOARD (ENHANCED 3D AESTHETICS) */
         .keyboard {
             position: relative;
             display: flex;
             flex-grow: 1;
-            background: #000;
-            border-radius: 4px;
-            border: 4px solid #021230;
+            background: #111;
+            border-radius: 6px;
+            border: 5px solid #021230;
+            border-top: 10px solid #021230;
             overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
         }
 
         .key {
             cursor: pointer;
-            border: 1px solid #ccc;
+            transition: all 0.05s ease;
         }
 
         .key.white {
             flex: 1;
-            background: var(--key-white);
+            background: linear-gradient(to bottom, #ffffff 0%, #e6e6e6 100%);
+            border: 1px solid #ccc;
+            border-bottom: 4px solid #bbb;
+            border-radius: 0 0 6px 6px;
+            box-shadow: 0 4px 4px rgba(0,0,0,0.1), inset 0 1px 0 #fff;
             height: 100%;
-            border-bottom-left-radius: 4px;
-            border-bottom-right-radius: 4px;
-            box-shadow: inset 0 -5px 5px rgba(0,0,0,0.2);
         }
 
         .key.black {
             position: absolute;
-            background: var(--key-black);
+            background: linear-gradient(to bottom, #333 0%, #000 100%);
+            border: 1px solid #000;
+            border-bottom: 6px solid #222;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 2px 4px 6px rgba(0,0,0,0.6), inset 0 1px 2px rgba(255,255,255,0.2);
             height: 60%;
             width: calc(100% / 7 * 0.6);
             z-index: 2;
-            border-bottom-left-radius: 4px;
-            border-bottom-right-radius: 4px;
-            box-shadow: inset 0 -5px 5px rgba(255,255,255,0.1), 2px 2px 5px rgba(0,0,0,0.5);
-            transform-origin: top;
         }
 
+        /* Active / Pressed States */
         .key.white.active {
-            background: #d0f5f6;
-            box-shadow: inset 0 0 15px rgba(0,0,0,0.3);
+            background: linear-gradient(to bottom, #d0f5f6 0%, #99e2e5 100%);
+            border-bottom: 1px solid #77babb;
+            transform: translateY(3px);
+            box-shadow: inset 0 3px 8px rgba(0,0,0,0.2);
         }
 
         .key.black.active {
-            background: #005a5d;
-            box-shadow: inset 0 -2px 5px rgba(0,0,0,0.5);
+            background: linear-gradient(to bottom, #006a6d 0%, #003a3d 100%);
+            border-bottom: 2px solid #002a2d;
+            transform: translateY(4px);
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
         }
         
+        /* Aftertouch / Hard Press State */
         .key.aftertouch-active {
-            background: var(--accent) !important;
-            box-shadow: 0 0 20px var(--accent-glow) inset;
+            background: linear-gradient(to bottom, #00e5ff 0%, var(--accent) 100%) !important;
+            box-shadow: 0 0 25px var(--accent-glow), inset 0 5px 15px rgba(255,255,255,0.4) !important;
+            border-bottom: 1px solid var(--accent) !important;
         }
 
         /* Black Key Positions (1 Octave) */
@@ -262,8 +279,8 @@
             <ul style="padding-left: 15px; margin-bottom:0;">
                 <li><strong>Hold key:</strong> Note On</li>
                 <li><strong>Release key:</strong> Note Off</li>
-                <li><strong>Dbl-Click key:</strong> Poly Aftertouch (Brighter sound)</li>
-                <li><strong>Preset Btn:</strong> Prog Change (Reset params)</li>
+                <li><strong>Dbl-Click key:</strong> Poly Aftertouch (Hard press)</li>
+                <li><strong>Preset Btn:</strong> Prog Change (Reset)</li>
                 <li><strong>Pitch Wheel:</strong> Pitch Bend Up/Down</li>
                 <li><strong>Mod Wheel:</strong> Control Change (Vibrato)</li>
             </ul>
@@ -314,7 +331,6 @@
                 this.masterGain = null;
                 this.filter = null;
                 
-                // LFO for Vibrato (Mod Wheel)
                 this.lfo = null;
                 this.lfoGain = null;
 
@@ -325,6 +341,9 @@
                 this.wheelPitch = document.getElementById('wheel-pitch');
                 this.wheelMod = document.getElementById('wheel-mod');
 
+                this.baseGainLevel = 0.3; // Lower base volume to leave room for Aftertouch punch
+                this.baseFilterFreq = 800; // Darker initial sound
+
                 this.initEvents();
             }
 
@@ -332,24 +351,21 @@
                 if (!this.audioCtx) {
                     this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
                     
-                    // Master Output
                     this.masterGain = this.audioCtx.createGain();
-                    this.masterGain.gain.value = 0.5;
+                    this.masterGain.gain.value = this.baseGainLevel;
                     this.masterGain.connect(this.audioCtx.destination);
                     
-                    // Filter (Affected by Aftertouch)
                     this.filter = this.audioCtx.createBiquadFilter();
                     this.filter.type = 'lowpass';
-                    this.filter.frequency.value = 1000; // Base dark sound
+                    this.filter.frequency.value = this.baseFilterFreq;
                     this.filter.connect(this.masterGain);
 
-                    // LFO setup (Vibrato)
                     this.lfo = this.audioCtx.createOscillator();
                     this.lfo.type = 'sine';
-                    this.lfo.frequency.value = 6; // Speed of vibrato
+                    this.lfo.frequency.value = 6; 
                     
                     this.lfoGain = this.audioCtx.createGain();
-                    this.lfoGain.gain.value = 0; // Starts with no vibrato
+                    this.lfoGain.gain.value = 0; 
                     
                     this.lfo.connect(this.lfoGain);
                     this.lfo.start();
@@ -367,28 +383,26 @@
                 }
             }
 
-            // --- AUDIO LOGIC ---
-
             playNote(freq) {
                 this.initAudio();
                 this.stopNote(); 
 
-                // Reset filter for new note
+                // Reset Filter and Gain for standard key press
                 this.filter.frequency.cancelScheduledValues(this.audioCtx.currentTime);
-                this.filter.frequency.value = 1000;
+                this.filter.frequency.setValueAtTime(this.baseFilterFreq, this.audioCtx.currentTime);
+                
+                this.masterGain.gain.cancelScheduledValues(this.audioCtx.currentTime);
+                this.masterGain.gain.setValueAtTime(this.baseGainLevel, this.audioCtx.currentTime);
 
-                // Create Oscillator
                 this.activeOsc = this.audioCtx.createOscillator();
                 this.activeOsc.type = 'sawtooth';
                 this.activeOsc.frequency.value = freq;
                 
-                // Connect Mod Wheel (LFO) to Pitch
                 this.lfoGain.connect(this.activeOsc.frequency);
                 
-                // Apply current Pitch Bend
+                // Set initial pitch bend state
                 this.updatePitchBend(this.wheelPitch.value);
 
-                // Output
                 this.activeOsc.connect(this.filter);
                 this.activeOsc.start();
             }
@@ -405,36 +419,41 @@
 
             updatePitchBend(val) {
                 if(this.activeOsc) {
-                    // Cents: 100 cents = 1 semitone. Max bend +/- 2 semitones (200 cents)
-                    this.activeOsc.detune.value = parseFloat(val) * 200; 
+                    // Detune in cents. 1200 cents = 1 full octave up or down.
+                    const cents = parseFloat(val) * 1200;
+                    this.activeOsc.detune.setTargetAtTime(cents, this.audioCtx.currentTime, 0.01);
                 }
             }
 
             updateModWheel(val) {
                 if(this.lfoGain) {
-                    // Depth of vibrato
-                    this.lfoGain.gain.value = parseFloat(val) * 15; 
+                    this.lfoGain.gain.setTargetAtTime(parseFloat(val) * 20, this.audioCtx.currentTime, 0.01); 
                 }
             }
 
             applyAftertouch() {
                 if(!this.activeOsc) return;
-                // Open filter for brighter sound
+                
+                // Brighter sound (open filter)
                 this.filter.frequency.cancelScheduledValues(this.audioCtx.currentTime);
-                this.filter.frequency.linearRampToValueAtTime(4000, this.audioCtx.currentTime + 0.1);
+                this.filter.frequency.linearRampToValueAtTime(6000, this.audioCtx.currentTime + 0.05);
+                
+                // Louder sound (increase gain)
+                this.masterGain.gain.cancelScheduledValues(this.audioCtx.currentTime);
+                this.masterGain.gain.linearRampToValueAtTime(0.7, this.audioCtx.currentTime + 0.05);
             }
 
             resetPreset() {
                 this.initAudio();
                 
-                // Reset UI
                 this.wheelPitch.value = 0;
                 this.wheelMod.value = 0;
                 
-                // Reset Audio Nodes
                 this.updatePitchBend(0);
                 this.updateModWheel(0);
-                if(this.filter) this.filter.frequency.value = 1000;
+                
+                if(this.filter) this.filter.frequency.value = this.baseFilterFreq;
+                if(this.masterGain) this.masterGain.gain.value = this.baseGainLevel;
 
                 this.stopNote();
                 this.keys.forEach(k => {
@@ -442,8 +461,6 @@
                     k.classList.remove('aftertouch-active');
                 });
             }
-
-            // --- EVENTS ---
 
             initEvents() {
                 // Preset
@@ -458,9 +475,10 @@
                     this.updatePitchBend(e.target.value);
                 });
                 
-                // Snap Pitch Wheel back to center on release
-                ['mouseup', 'touchend'].forEach(evt => {
-                    this.wheelPitch.addEventListener(evt, () => {
+                ['mouseup', 'touchend', 'mouseleave'].forEach(evt => {
+                    this.wheelPitch.addEventListener(evt, (e) => {
+                        // Only snap back if the mouse is actually leaving/releasing
+                        if(e.type === 'mouseleave' && e.buttons !== 1) return; 
                         this.wheelPitch.value = 0;
                         this.updatePitchBend(0);
                         this.updateScreen("PITCH BEND: 0");
@@ -479,7 +497,7 @@
                     const noteName = key.getAttribute('data-note');
 
                     const handleNoteOn = (e) => {
-                        if(e.type === 'mousedown' && e.detail > 1) return; // Prevent restart on dbl click
+                        if(e.type === 'mousedown' && e.detail > 1) return; // Ignore native double clicks for Note On
                         e.preventDefault();
                         
                         this.keys.forEach(k => {
@@ -514,8 +532,8 @@
                         if(key.classList.contains('active')) handleNoteOff(e);
                     });
                     
-                    key.addEventListener('touchstart', handleNoteOn);
-                    key.addEventListener('touchend', handleNoteOff);
+                    key.addEventListener('touchstart', handleNoteOn, {passive: false});
+                    key.addEventListener('touchend', handleNoteOff, {passive: false});
 
                     key.addEventListener('dblclick', handleAftertouch);
                 });
